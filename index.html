@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Animal Society - Adoption Flow</title>
+    <style>
+        /* --- GLOBAL STYLES & MOBILE FRAMEWORK --- */
+        :root {
+            /* PURPLE & PINK THEME */
+            --primary-color: #8C52FF; /* Vibrant Purple */
+            --secondary-color: #FF4081; /* Pink Accent */
+            --background-color: #F9F0FF; /* Very Pale Lavender/Pink Background */
+            --card-background: #ffffff;
+            --text-color: #333;
+            --success-color: #4CAF50; /* Keeping standard success green for clarity */
+            --error-color: #F44336;
+            --shadow-light: 0 2px 5px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--background-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-color);
+        }
+
+        /* The mobile view container */
+        .app-container {
+            width: 100%;
+            max-width: 400px; /* Standard mobile width */
+            height: 95vh;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow-medium);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* All screen views are hidden by default */
+        .screen {
+            display: none;
+            flex-grow: 1;
+            flex-direction: column; /* Ensures header/content/footer stack correctly */
+            overflow-y: hidden; /* The screen container itself doesn't scroll, the content area inside does */
+        }
+       
+        /* New Scrollable Content Wrapper */
+        .scrollable-content {
+            flex-grow: 1;
+            overflow-y: auto; /* This area handles scrolling for long content */
+            padding: 1rem; /* Apply padding only to the scrollable area */
+        }
+
+        /* --- HEADER & FOOTER STYLES --- */
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-light);
+            flex-shrink: 0; /* Prevents shrinking */
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            line-height: 1;
+            transition: opacity 0.2s;
+        }
+
+        .icon-btn:hover, .icon-btn:focus {
+            opacity: 0.8;
+            outline: none;
+        }
+       
+        /* Persistent Tab Bar (Footer Icons & Tab Bar Area) */
+        .tab-bar, .footer-icons {
+            background-color: var(--card-background);
+            padding: 0.5rem 0;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .tab-bar .icon-btn {
+            color: var(--primary-color);
+        }
+        .tab-bar .icon-btn.active {
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+
+
+        /* --- SCREEN 1: HOME/MISSION --- */
+        .hero-image {
+            height: 150px;
+            /* Updated placeholder to use primary purple color */
+            background: url('https://placehold.co/400x150/8C52FF/ffffff?text=Hero+Image+of+Happy+Pet') no-repeat center center;
+            background-size: cover;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .mission-statement h2 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 0.3rem;
+        }
+
+        .mission-statement ul {
+            list-style: disc;
+            padding-left: 1.5rem;
+        }
+
+        /* --- SCREEN 2: MAIN MENU --- */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            padding-top: 2rem;
+            padding-bottom: 2rem; /* Added padding for aesthetic spacing above tab bar */
+        }
+
+        .menu-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--card-background);
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-light);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-2px);
+            /* Updated hover color to light purple/pink */
+            background-color: #FBEFFC;
+        }
+
+        .menu-btn .emoji {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* --- SCREEN 3, 8, 9, 10, 11: HELP/INFO SECTIONS --- */
+        .help-section {
+            background-color: var(--card-background);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-light);
+            border-left: 5px solid var(--primary-color);
+            cursor: default;
+        }
+        .help-section:hover {
+            opacity: 0.9;
+        }
+       
+        /* Common style for clickable help sections */
+        .help-section.clickable-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .help-section.clickable-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Specific border colors for different actions */
+        .help-section.donate-btn {
+            border-left-color: var(--secondary-color);
+        }
+        .help-section.volunteer-btn {
+            border-left-color: var(--success-color); /* Kept green for "success" / positive action */
+        }
+        .help-section.adopt {
+            border-left-color: var(--primary-color);
+        }
+        /* Updated border colors from green/teal shades to pink/magenta */
+        .help-section.lost {
+             border-left-color: #E91E63; /* Dark Pink/Magenta */
+        }
+        .help-section.found {
+             border-left-color: #F48FB1; /* Medium Pink */
+        }
+
+
+        .help-section h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .help-section h3 .emoji {
+            margin-right: 0.5rem;
+        }
+       
+        /* --- DONATION SCREEN SPECIFIC STYLES --- */
+        .donation-tiers {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+       
+        .tier-btn {
+            background-color: #eee;
+            color: var(--text-color);
+            border: 2px solid #ccc;
+            padding: 0.75rem 0;
+            width: 30%; /* Three per row */
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+       
+        .tier-btn:hover {
+            /* Updated hover color to light purple */
+            background-color: #F7E6FF;
+        }
+       
+        .tier-btn.selected {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+            box-shadow: var(--shadow-light);
+            transform: scale(1.05);
+        }
+
+        /* --- SCREEN 4: QUESTIONNAIRE FORM --- */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], input[type="email"], input[type="tel"], input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .selection-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .selection-group label {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--primary-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            font-weight: normal;
+        }
+
+        /* Visually hide the actual radio/checkbox, only style the label */
+        .selection-group input[type="radio"],
+        .selection-group input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .selection-group input:checked + label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        /* --- SUBMIT BUTTON & GLOBAL BUTTONS --- */
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow-light);
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #e09652; /* Adjusted hover color to a darker pink */
+        }
+
+        .btn-primary:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+       
+        .donation-message {
+            margin-top: 1rem;
+            /* Updated background color to use light theme shade */
+            padding: 1rem;
+            background-color: #FBEFFC;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+       
+        /* New styling for the button inside the list item */
+        .action-list button.list-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-left: 1rem;
+            white-space: nowrap; /* Keep button text on one line */
+        }
+        .action-list button.list-btn:hover {
+            background-color: #7146CC; /* Darker purple on hover */
+        }
+        .action-list li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+        .action-list li .emoji {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .action-list ul {
+            padding-left: 0;
+            list-style: none; /* Remove default list style */
+        }
+
+
+        /* --- SCREEN 5: LOADING --- */
+        #loading-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-top: 5rem;
+        }
+        .spinner {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid var(--secondary-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 2s linear infinite;
+            margin-bottom: 1rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- SCREEN 6: MATCHES --- */
+        .match-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .pet-card {
+            background-color: var(--card-background);
+            border-radius: 8px;
+            box-shadow: var(--shadow-light);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-align: center;
+        }
+
+        .pet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .pet-card-image {
+            height: 100px;
+            background-color: #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+        }
+
+        .pet-card-info {
+            padding: 0.75rem;
+        }
+
+        .pet-card-info h4 {
+            margin: 0 0 0.25rem 0;
+            color: var(--primary-color);
+        }
+
+        .pet-card-info p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* --- SCREEN 7: LOCATION --- */
+        #location-screen .map-placeholder {
+            height: 200px;
+            background-color: #aaa;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            text-shadow: var(--shadow-light);
+        }
+       
+        /* New screen for Found Pet Report */
+        #found-report-screen {
+            display: none;
+            flex-direction: column;
+        }
+        #found-report-screen .form-group textarea {
+             width: 100%;
+             padding: 0.75rem;
+             border: 1px solid #ccc;
+             border-radius: 4px;
+             box-sizing: border-box;
+             min-height: 100px;
+        }
+        #report-status {
+             margin-top: 1rem;
+             padding: 1rem;
+             background-color: #e8f5e9;
+             color: #2e7d32;
+             border: 1px solid #4caf50;
+             border-radius: 8px;
+             text-align: center;
+             font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+       
+        <!-- ============================================== -->
+        <!-- SCREEN 1: HOME / MISSION SCREEN -->
+        <!-- ============================================== -->
+        <div id="home-screen" class="screen">
+            <header class="header">
+                <h1>Secret Animal Society</h1>
+                <!-- Search Icon -->
+                <button class="icon-btn" onclick="console.log('Search functionality clicked.')">🔍</button>
+            </header>
+
+            <div class="scrollable-content">
+                <div class="mission-statement">
+                    <div class="hero-image"></div>
+                    <h2>OUR MISSION</h2>
+                    <p>We are dedicated to saving, rehabilitating, and finding loving homes for companion animals in need. Every creature deserves a second chance.</p>
+                    <ul>
+                        <li>To provide sanctuary for animals awaiting adoption.</li>
+                        <li>To educate the public on responsible pet ownership.</li>
+                        <li>To advocate against animal cruelty and neglect.</li>
+                    </ul>
+                    <p style="margin-top: 1.5rem; font-style: italic; color: #666;">
+                        Our core belief is that every animal deserves kindness and dignity. We run entirely on the generosity of our community and the dedication of our volunteers. Thank up for supporting our mission!
+                    </p>
+                </div>
+            </div>
+           
+            <div class="tab-bar">
+                <button class="icon-btn active" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- SCREEN 2: MAIN MENU SCREEN -->
+        <!-- ============================================== -->
+        <div id="main-menu-screen" class="screen">
+            <header class="header">
+                <h1 style="width: 100%;">Main Menu</h1>
+            </header>
+           
+            <div class="scrollable-content">
+                <div class="menu-grid">
+                    <div class="menu-btn" onclick="showScreen('help-screen')">
+                        <span class="emoji">🐾</span>
+                        Adoptions
+                    </div>
+                    <div class="menu-btn" onclick="showScreen('report-cruelty-screen')">
+                        <span class="emoji">🚨</span>
+                        Report Cruelty
+                    </div>
+                    <div class="menu-btn" onclick="showScreen('lost-found-screen')">
+                        <span class="emoji">🗺️</span>
+                        Lost & Found
+                    </div>
+                    <!-- Updated to navigate to the detailed home screen -->
+                    <div class="menu-btn" onclick="showScreen('home-screen')">
+                        <span class="emoji">🏠</span>
+                        Our Mission
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn active" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 3: "HOW TO HELP" INFORMATION SCREEN (UPDATED) -->
+        <!-- ============================================== -->
+        <div id="help-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">⬅️</button>
+                <h1>How to Help</h1>
+                <div></div>
+            </header>
+
+            <div class="scrollable-content">
+                <h2>Three Ways to Contribute</h2>
+
+                <!-- DONATE SECTION (NOW CLICKABLE) -->
+                <div class="help-section donate-btn clickable-card" onclick="showScreen('donate-screen')">
+                    <h3><span class="emoji">💰</span> Donate</h3>
+                    <p>Your financial support helps us provide medical care, food, and shelter for all our residents. **Tap to Learn More**</p>
+                </div>
+
+                <!-- VOLUNTEER SECTION (ALREADY CLICKABLE) -->
+                <div class="help-section volunteer-btn clickable-card" onclick="showScreen('volunteer-screen')">
+                    <h3><span class="emoji">💖</span> Volunteer</h3>
+                    <p>Volunteer your time to walk dogs, socialize cats, or help with administrative tasks. Every hour counts! **Tap to Learn More**</p>
+                </div>
+
+                <!-- ADOPT SECTION -->
+                <div class="help-section adopt clickable-card" onclick="showScreen('questionnaire-screen')">
+                    <h3><span class="emoji">🏡</span> Adopt - Start Your Journey!</h3>
+                    <p>Give a loving animal a permanent home. Tap here to start the questionnaire and find your match.</p>
+                </div>
+            </div>
+
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+       
+        <!-- ============================================== -->
+        <!-- SCREEN 11: DONATE INFORMATION SCREEN (UPDATED) -->
+        <!-- ============================================== -->
+        <div id="donate-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('help-screen')">⬅️</button>
+                <h1>Donate to Our Cause</h1>
+                <div></div>
+            </header>
+
+            <div class="scrollable-content">
+                <h2>Where Your Kindness Goes</h2>
+                <p>100% of your donation goes directly to animal welfare. Choose a tier below to see the immediate impact your support can make!</p>
+
+                <div class="donation-tiers">
+                    <div class="tier-btn" data-amount="25" onclick="selectTier(this)">$25</div>
+                    <div class="tier-btn" data-amount="50" onclick="selectTier(this)">$50</div>
+                    <div class="tier-btn" data-amount="100" onclick="selectTier(this)">$100</div>
+                    <div class="tier-btn" data-amount="250" onclick="selectTier(this)">$250</div>
+                    <div class="tier-btn" data-amount="500" onclick="selectTier(this)">$500</div>
+                    <div class="tier-btn" data-amount="0" onclick="selectTier(this)">Other</div>
+                </div>
+               
+                <h3 style="color: var(--primary-color); border-bottom: 2px solid #eee; padding-bottom: 0.5rem;">Impact Details:</h3>
+               
+                <div id="impact-description">
+                    <p>Select a donation amount above to see what your contribution provides!</p>
+                </div>
+
+                <div class="help-section donate-btn" style="border-left-color: #FF80AB;">
+                    <h3><span class="emoji">🎁</span> Monthly Giving</h3>
+                    <p>Consider becoming a **monthly supporter**! Consistent donations provide us with a stable budget for unexpected medical emergencies and ongoing care.</p>
+                </div>
+
+                <button class="btn-primary" id="donate-action-btn" disabled onclick="simulateDonation()">
+                    Select Amount Above to Donate
+                </button>
+               
+                <div id="donation-status-message" class="donation-message" style="display: none;"></div>
+
+            </div>
+           
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 12: CUSTOM DONATE AMOUNT INPUT (NEW) -->
+        <!-- ============================================== -->
+        <div id="custom-donate-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('donate-screen')">⬅️</button>
+                <h1>Custom Donation</h1>
+                <div></div>
+            </header>
+
+            <div class="scrollable-content">
+                <h2>Enter Your Amount</h2>
+                <p>Thank you for choosing to support our mission! Please enter the amount you wish to donate below. Any amount makes a difference.</p>
+
+                <form id="custom-donation-form">
+                    <div class="form-group" style="margin-top: 2rem;">
+                        <label for="custom-amount" style="font-size: 1.5rem;">Donation Amount (USD)</label>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+                            <span style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">$</span>
+                            <input type="number" id="custom-amount" name="customAmount" placeholder="e.g., 75.00" min="1" step="0.01" required style="font-size: 1.5rem; padding: 1rem; text-align: right; flex-grow: 1;">
+                        </div>
+                        <div class="error-message" data-field="customAmount">Please enter a valid amount greater than $0.</div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="margin-top: 2rem;">
+                        Process Custom Donation
+                    </button>
+                </form>
+               
+                <div id="custom-donation-status" class="donation-message" style="display: none;"></div>
+
+            </div>
+           
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 4: ADOPTION QUESTIONNAIRE FORM -->
+        <!-- ============================================== -->
+        <div id="questionnaire-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('help-screen')">⬅️</button>
+                <h1>Adoption Preferences</h1>
+                <div></div>
+            </header>
+
+            <div class="scrollable-content">
+                <form id="adoption-form">
+                    <h2>1. Your Contact Information</h2>
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required>
+                        <div class="error-message" data-field="name">Name is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" required>
+                        <div class="error-message" data-field="email">Please enter a valid email address.</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone">
+                    </div>
+
+                    <h2>2. Animal Type Selection</h2>
+                    <div class="form-group">
+                        <div class="selection-group" id="animal-type-select">
+                            <input type="radio" id="type-cat" name="animalType" value="Cat" required>
+                            <label for="type-cat">Cat 🐱</label>
+
+                            <input type="radio" id="type-dog" name="animalType" value="Dog">
+                            <label for="type-dog">Dog 🐕</label>
+                           
+                            <input type="radio" id="type-bird" name="animalType" value="Bird">
+                            <label for="type-bird">Bird 🐦</label>
+
+                            <input type="radio" id="type-other" name="animalType" value="Other">
+                            <label for="type-other">Other 🐢</label>
+                        </div>
+                        <div class="error-message" data-field="animalType">Please select an animal type.</div>
+                    </div>
+
+                    <h2>3. Personality Preferences (Select One)</h2>
+                    <div class="form-group">
+                        <div class="selection-group">
+                            <!-- RADIO BUTTONS enforce ONE selection -->
+                            <input type="radio" id="p-calm" name="personality" value="calm" required>
+                            <label for="p-calm">Calm 🧘</label>
+
+                            <input type="radio" id="p-active" name="personality" value="active">
+                            <label for="p-active">Active 🏃</label>
+
+                            <input type="radio" id="p-energetic" name="personality" value="energetic">
+                            <label for="p-energetic">Energetic ⚡</label>
+
+                            <input type="radio" id="p-cuddly" name="personality" value="cuddly">
+                            <label for="p-cuddly">Cuddly 🤗</label>
+                        </div>
+                        <div class="error-message" data-field="personality">Please select one personality preference.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="age-pref">Age Preference</label>
+                        <div class="selection-group">
+                            <input type="radio" id="age-young" name="agePref" value="young" checked>
+                            <label for="age-young">Young/Puppy</label>
+
+                            <input type="radio" id="age-adult" name="age-adult" value="adult">
+                            <label for="age-adult">Adult</label>
+
+                            <input type="radio" id="age-senior" name="age-senior" value="senior">
+                            <label for="age-senior">Senior</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="submit-btn">Submit & Find My Match</button>
+                    <div id="form-status" style="margin-top: 1rem; color: var(--error-color);"></div>
+
+                </form>
+            </div>
+           
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 5: SUBMISSION & LOADING SCREEN -->
+        <!-- ============================================== -->
+        <div id="loading-screen" class="screen">
+            <header class="header">
+                <h1>Matching...</h1>
+            </header>
+            <div class="scrollable-content" style="text-align: center;">
+                <div class="spinner"></div>
+                <h2>Matching you with your pet...</h2>
+                <p>This may take a moment while we check our available residents against your profile. Hang tight!</p>
+            </div>
+            <!-- No Tab Bar needed here -->
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 6: ADOPTION MATCHES RESULTS SCREEN -->
+        <!-- ============================================== -->
+        <div id="matches-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('questionnaire-screen')">⬅️</button>
+                <h1>Here's Your Matches!</h1>
+                <div></div>
+            </header>
+           
+            <div class="scrollable-content">
+                <p id="match-summary">Based on your preferences, here are your potential companions:</p>
+
+                <div class="match-grid" id="pet-results-grid">
+                    <!-- Pet Cards will be inserted here by JavaScript -->
+                </div>
+            </div>
+
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 7: LOCATION SCREEN -->
+        <!-- ============================================== -->
+        <div id="location-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">⬅️</button>
+                <h1>Our Locations</h1>
+                <div></div>
+            </header>
+
+            <div class="scrollable-content">
+                <div class="map-placeholder">
+                    [MAP IMAGE PLACEHOLDER]
+                </div>
+
+                <div class="address-info">
+                    <h3>Secret Animal Society Headquarters</h3>
+                    <p>123 Harmony Lane, Companion City, CA 90210</p>
+                    <p>Open 7 Days a Week, 10 AM - 5 PM</p>
+                    <p>Contact: (555) 738-7238</p>
+                </div>
+            </div>
+           
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn active" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+       
+        <!-- ============================================== -->
+        <!-- SCREEN 8: REPORT CRUELTY SCREEN -->
+        <!-- ============================================== -->
+        <div id="report-cruelty-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">⬅️</button>
+                <h1>Report Animal Concern</h1>
+                <div></div>
+            </header>
+
+            <div class="scrollable-content">
+                <h2>See Something? Say Something.</h2>
+                <p>If you suspect an animal is being hurt or neglected, it's important to tell a trusted adult or contact the right people immediately. **Your safety comes first!**</p>
+
+                <div class="help-section" style="border-left-color: var(--error-color);">
+                    <h3><span class="emoji">📞</span> Non-Emergency Reporting</h3>
+                    <p>If the animal is not in immediate danger, you can contact our society's cruelty hotline during business hours:</p>
+                    <p style="font-weight: bold; font-size: 1.2rem; color: var(--error-color);">(555) 777-SAFE (7233)</p>
+                    <p style="font-size: 0.9rem;">(Monday-Friday, 9 AM - 5 PM)</p>
+                </div>
+
+                <div class="help-section" style="border-left-color: var(--success-color);">
+                    <h3><span class="emoji">🚨</span> Emergency Situations</h3>
+                    <p>If an animal or person is in **immediate, life-threatening danger**, find a trusted adult (parent, teacher, guardian) right away! They will know the best way to get help.</p>
+                </div>
+            </div>
+           
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 9: LOST & FOUND SCREEN -->
+        <!-- ============================================== -->
+        <div id="lost-found-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">⬅️</button>
+                <h1>Lost & Found Pets</h1>
+                <div></div>
+            </header>
+
+            <div class="scrollable-content">
+                <h2>Reuniting Families</h2>
+                <p>Quick action is the key to a happy reunion. Follow the steps below whether you've lost a friend or found one.</p>
+
+                <div class="help-section lost">
+                    <h3><span class="emoji">🔍</span> If You Have Lost Your Pet</h3>
+                    <p>Immediate action gives you the best chance for a reunion. We cross-reference all found reports with our missing database.</p>
+                    <ul class="action-list">
+                        <li><span class="emoji">📞</span> **Report the Loss** with a photo and description so we can check our database for found pets.</li>
+                        <li><span class="emoji">🚶</span> **Search Nearby:** Walk and call their name near where they were last seen.</li>
+                        <li><span class="emoji">📰</span> **Post & Flyer:** Use local social media and put up physical posters immediately.</li>
+                    </ul>
+                </div>
+
+                <div class="help-section found">
+                    <h3><span class="emoji">✨</span> If You Have Found a Pet: 4 Quick Steps</h3>
+                    <p>Found a pet? Follow this checklist to help them get home fast.</p>
+                    <ul class="action-list">
+                        <li><span class="emoji">⚠️</span> **Safety First:** Do not approach aggressive, injured, or highly scared animals. **Call us first!**</li>
+                        <li><span class="emoji">🏷️</span> **Check for ID:** Look for tags or take the pet to a vet/shelter to **scan for a microchip.**</li>
+                        <li>
+                            <span class="emoji">📝</span> **Report the Finding:** File your report with us immediately. We cross-reference daily!
+                            <button class="list-btn" onclick="showScreen('found-report-screen')">Found Pet Report</button>
+                        </li>
+                        <li><span class="emoji">🏠</span> **Contain Safely:** If friendly, keep the pet safe and comfortable while awaiting contact.</li>
+                    </ul>
+                </div>
+            </div>
+           
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+       
+        <!-- ============================================== -->
+        <!-- SCREEN 13: FOUND PET REPORT FORM (NEW) -->
+        <!-- ============================================== -->
+        <div id="found-report-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('lost-found-screen')">⬅️</button>
+                <h1>File Found Pet Report</h1>
+                <div></div>
+            </header>
+
+            <div class="scrollable-content">
+                <h2>Tell Us About the Pet You Found</h2>
+                <p>The more details you provide, the faster we can find their owner. Thank you for being a good samaritan!</p>
+
+                <form id="found-pet-form">
+                    <div class="form-group">
+                        <label for="finder-name">Your Name *</label>
+                        <input type="text" id="finder-name" name="finderName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="finder-phone">Your Phone Number *</label>
+                        <input type="tel" id="finder-phone" name="finderPhone" required>
+                    </div>
+                   
+                    <div class="form-group">
+                        <label for="pet-type-found">Pet Type (Dog/Cat/Other) *</label>
+                        <input type="text" id="pet-type-found" name="petTypeFound" required placeholder="e.g., Small Male Beagle">
+                    </div>
+                   
+                    <div class="form-group">
+                        <label for="found-location">Exact Location Found (Address or Intersection) *</label>
+                        <input type="text" id="found-location" name="foundLocation" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Detailed Description & Behavior *</label>
+                        <textarea id="description" name="description" required placeholder="e.g., Was wearing a blue collar, friendly but very hungry, limping slightly on back left leg."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="margin-top: 1rem;">
+                        Submit Found Report
+                    </button>
+                </form>
+               
+                <div id="report-status" style="display: none;"></div>
+
+            </div>
+           
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 10: VOLUNTEER INFO SCREEN -->
+        <!-- ============================================== -->
+        <div id="volunteer-screen" class="screen">
+            <header class="header">
+                <button class="icon-btn" onclick="showScreen('help-screen')">⬅️</button>
+                <h1>Become a Volunteer</h1>
+                <div></div>
+            </header>
+
+            <div class="scrollable-content">
+                <h2>How You Can Help!</h2>
+                <p>Volunteers are the **heart and soul** of the Secret Animal Society. No matter your age or skill set, there's a way for you to make a difference in the lives of the animals waiting for their forever homes. Even a few hours a week makes a huge impact!</p>
+
+                <div class="help-section" style="border-left-color: #64B5F6;">
+                    <h3><span class="emoji">🐕</span> Animal Care Tasks</h3>
+                    <p>This is the hands-on part! You'll spend time directly with the animals.</p>
+                    <ul>
+                        <li>**Walking and socializing dogs** to help them stay happy and active.</li>
+                        <li>**Playing with and cuddling cats** to build their trust and comfort.</li>
+                        <li>Cleaning kennels and maintaining safe, hygienic habitats.</li>
+                        <li>Grooming and helping with supervised feeding.</li>
+                    </ul>
+                </div>
+
+                <div class="help-section" style="border-left-color: var(--secondary-color);">
+                    <h3><span class="emoji">📚</span> Administrative & Support</h3>
+                    <p>Not everyone needs to be nose-to-nose with a puppy! We need help behind the scenes, too.</p>
+                    <ul>
+                        <li>Assisting with **adoption events** and welcoming potential families.</li>
+                        <li>Organizing supplies, tidying the office, and light administrative tasks.</li>
+                        <li>Taking **photos and videos** of pets to create profiles for the website.</li>
+                        <li>Helping to manage records and update pet information.</li>
+                    </ul>
+                </div>
+               
+                <p style="text-align: center; margin-top: 1.5rem; font-weight: bold; padding: 1rem; border: 1px dashed #ccc; border-radius: 8px;">
+                    Ready to join our team? Stop by our headquarters during open hours to fill out a volunteer application and start your background check process!
+                </p>
+
+            </div>
+           
+            <div class="tab-bar">
+                <button class="icon-btn" onclick="showScreen('home-screen')">🏠 Mission</button>
+                <button class="icon-btn" onclick="showScreen('main-menu-screen')">▶️ Menu</button>
+                <button class="icon-btn" onclick="showScreen('location-screen')">📍 Location</button>
+            </div>
+        </div>
+
+    </div> <!-- End of app-container -->
+
+    <script>
+        // Data structure for simulating available pets
+        const AVAILABLE_PETS = [
+            { name: "Luna", age: "1 year", type: "Cat", emoji: "🐈", traits: ["calm", "cuddly"] },
+            { name: "Apollo", age: "3 months", type: "Dog", emoji: "🐕", traits: ["energetic", "active"] },
+            { name: "Jack", age: "8 years", type: "Dog", emoji: "🐶", traits: ["calm", "cuddly"] },
+            { name: "Pip", age: "2 years", type: "Bird", emoji: "🦜", traits: ["active"] },
+            { name: "Sheldon", age: "5 years", type: "Other", emoji: "🐢", traits: ["calm"] },
+            { name: "Mittens", age: "6 months", type: "Cat", emoji: "🐈", traits: ["active", "cuddly"] },
+            { name: "Rex", age: "4 years", type: "Dog", emoji: "🦴", traits: ["active", "calm"] },
+        ];
+       
+        // Data structure for donation impact
+        const DONATION_IMPACT = {
+            25: "Provides a week's supply of specialized food for a kitten or puppy, ensuring a healthy start.",
+            50: "Covers essential vaccination shots and deworming treatments for one newly rescued animal.",
+            100: "Funds one day of critical care for an animal recovering from surgery or a severe illness.",
+            250: "Sponsors one full adoption process, including microchipping, spay/neuter, and initial vet check.",
+            500: "Contributes significantly to the rescue and transportation of a large-group animal intake.",
+            0: "Allows you to choose your own amount and fund general operational expenses, like heating and bedding.",
+        };
+
+        // Global state for tracking the current screen and donation amount
+        let currentScreen = 'home-screen';
+        let selectedDonationAmount = null;
+
+        // Get references to key DOM elements
+        const screens = document.querySelectorAll('.screen');
+        const form = document.getElementById('adoption-form');
+        const petResultsGrid = document.getElementById('pet-results-grid');
+        const formStatus = document.getElementById('form-status');
+        const donateActionBtn = document.getElementById('donate-action-btn');
+        const impactDescription = document.getElementById('impact-description');
+        const donationStatusMessage = document.getElementById('donation-status-message');
+       
+        // New references for custom donation screen
+        const customDonationForm = document.getElementById('custom-donation-form');
+        const customDonationStatus = document.getElementById('custom-donation-status');
+       
+        // New references for found pet report screen
+        const foundPetForm = document.getElementById('found-pet-form');
+        const reportStatus = document.getElementById('report-status');
+
+
+        /**
+         * Switches the visibility of the screens.
+         * @param {string} screenId - The ID of the screen to show (e.g., 'home-screen').
+         */
+        function showScreen(screenId) {
+            console.log(`Navigating from ${currentScreen} to ${screenId}`);
+           
+            // Hide all screens
+            screens.forEach(screen => {
+                screen.style.display = 'none';
+            });
+
+            // Show the requested screen
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.style.display = 'flex';
+                // Reset scroll position for the scrollable content area if it exists
+                const scrollArea = targetScreen.querySelector('.scrollable-content');
+                if (scrollArea) {
+                    scrollArea.scrollTop = 0;
+                }
+                currentScreen = screenId;
+               
+                // Update tab bar active state
+                updateTabBar(screenId);
+            } else {
+                console.error(`Error: Screen ID '${screenId}' not found.`);
+            }
+        }
+       
+        /**
+         * Updates the active state of the tab bar buttons based on the current screen.
+         * @param {string} screenId - The ID of the current screen.
+         */
+        function updateTabBar(screenId) {
+            const tabs = document.querySelectorAll('.tab-bar .icon-btn');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Logic to determine which tab is active based on the screen group
+            if (screenId === 'home-screen') {
+                document.querySelector('.tab-bar button[onclick*="home-screen"]').classList.add('active');
+            } else if (['main-menu-screen', 'help-screen', 'donate-screen', 'volunteer-screen', 'questionnaire-screen', 'matches-screen', 'report-cruelty-screen', 'lost-found-screen', 'found-report-screen'].includes(screenId)) {
+                document.querySelector('.tab-bar button[onclick*="main-menu-screen"]').classList.add('active');
+            } else if (screenId === 'location-screen') {
+                document.querySelector('.tab-bar button[onclick*="location-screen"]').classList.add('active');
+            }
+            // Loading screen has no tab bar
+        }
+
+
+        /**
+         * Clears all validation error messages. (For Questionnaire)
+         */
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+            });
+            formStatus.textContent = '';
+        }
+
+        /**
+         * Displays a specific error message for a form field. (For Questionnaire)
+         * @param {string} fieldName - The name of the field (or 'animalType' for the radio group).
+         * @param {string} message - The error message text.
+         */
+        function displayError(fieldName, message) {
+            const errorElement = document.querySelector(`.error-message[data-field="${fieldName}"]`);
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+            }
+            formStatus.textContent = '❌ Please correct the errors in the form above.';
+        }
+
+        /**
+         * Validates the Adoption Questionnaire Form before submission.
+         * @returns {boolean} True if the form is valid, false otherwise.
+         */
+        function validateForm() {
+            clearErrors();
+            let isValid = true;
+
+            // 1. Validate Name
+            const nameInput = document.getElementById('name');
+            if (nameInput.value.trim() === '') {
+                displayError('name', 'Full Name is required.');
+                nameInput.focus();
+                isValid = false;
+            }
+
+            // 2. Validate Email format
+            const emailInput = document.getElementById('email');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(emailInput.value)) {
+                displayError('email', 'Please enter a valid email address.');
+                emailInput.focus();
+                isValid = false;
+            }
+
+            // 3. Validate Animal Type Selection (Radio Group)
+            const animalTypeSelected = document.querySelector('input[name="animalType"]:checked');
+            if (!animalTypeSelected) {
+                displayError('animalType', 'Please select an animal type.');
+                isValid = false;
+            }
+
+            // 4. Validate Personality Selection (Radio Group)
+            const personalitySelected = document.querySelector('input[name="personality"]:checked');
+            if (!personalitySelected) {
+                displayError('personality', 'Please select one personality preference.');
+                isValid = false;
+            }
+
+            console.log(`Form validation result: ${isValid ? 'Success' : 'Failure'}`);
+            return isValid;
+        }
+
+        /**
+         * Handles the form submission, triggers loading, and renders matches.
+         * @param {Event} e - The form submit event.
+         */
+        function handleSubmit(e) {
+            e.preventDefault();
+           
+            if (!validateForm()) {
+                // If validation fails, stop the submission
+                return;
+            }
+
+            // Successful validation -> Start the flow
+            showScreen('loading-screen');
+            console.log('Form submitted successfully. Starting simulated matching process...');
+
+            // Simulate the matching process with a 2-second delay
+            setTimeout(() => {
+                renderMatches();
+                showScreen('matches-screen');
+            }, 2000);
+        }
+
+        /**
+         * Filters the pet list based on the user's questionnaire input and renders the results grid.
+         */
+        function renderMatches() {
+            const formData = new FormData(form);
+            const userType = formData.get('animalType');
+            const userTrait = formData.get('personality'); // Single selected trait now
+
+            console.log(`Matching for: Type=${userType}, Trait=${userTrait || 'Any'}`);
+
+            // Filter pets by type
+            let filteredPets = AVAILABLE_PETS.filter(pet => pet.type === userType);
+
+            // Further filter by personality (must match the single selected trait)
+            if (userTrait) {
+                 filteredPets = filteredPets.filter(pet =>
+                    pet.traits.includes(userTrait)
+                 );
+            }
+
+            petResultsGrid.innerHTML = '';
+           
+            if (filteredPets.length === 0) {
+                document.getElementById('match-summary').textContent = `No matches found for a ${userType} with the trait: ${userTrait}. Try broadening your criteria!`;
+                console.log('Match results: No pets found.');
+            } else {
+                document.getElementById('match-summary').textContent = `We found ${filteredPets.length} match(es) for a ${userType} with a ${userTrait} personality:`;
+                console.log(`Match results: ${filteredPets.length} pets found.`);
+
+                // Create and append a card for each matched pet
+                filteredPets.forEach(pet => {
+                    const card = document.createElement('div');
+                    card.className = 'pet-card';
+                    card.onclick = () => console.log(`Viewing detail profile for ${pet.name}.`);
+
+                    card.innerHTML = `
+                        <div class="pet-card-image">${pet.emoji}</div>
+                        <div class="pet-card-info">
+                            <h4>${pet.name}</h4>
+                            <p>${pet.age} old</p>
+                            <p>Traits: ${pet.traits.join(', ')}</p>
+                        </div>
+                    `;
+                    petResultsGrid.appendChild(card);
+                });
+            }
+        }
+       
+        /**
+         * Handles selecting a donation tier and updates the UI.
+         * @param {HTMLElement} element - The button element that was clicked.
+         */
+        function selectTier(element) {
+            // Remove 'selected' class from all tiers
+            document.querySelectorAll('.tier-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+           
+            // Add 'selected' class to the clicked element
+            element.classList.add('selected');
+           
+            // Get the amount and update global state
+            const amount = parseInt(element.dataset.amount, 10);
+            selectedDonationAmount = amount;
+           
+            // Update impact description
+            let impactText = DONATION_IMPACT[amount] || DONATION_IMPACT[0];
+           
+            if (amount === 0) {
+                impactText = "You've selected 'Other Amount'. Please tap 'Continue' to enter your custom donation amount.";
+                donateActionBtn.textContent = 'Continue to Custom Donation';
+                donateActionBtn.onclick = showCustomDonationScreen; // Navigate to new screen
+            } else {
+                donateActionBtn.textContent = `Donate $${amount}.00 Now`;
+                donateActionBtn.onclick = simulateDonation; // Existing simulation function
+            }
+           
+            impactDescription.innerHTML = `<p>${impactText}</p>`;
+           
+            // Enable the donation button
+            donateActionBtn.disabled = false;
+           
+            // Clear any previous status message
+            donationStatusMessage.style.display = 'none';
+        }
+
+        /**
+         * Shows the custom donation input screen and resets its form state.
+         */
+        function showCustomDonationScreen() {
+            showScreen('custom-donate-screen');
+            // Reset form and status
+            document.getElementById('custom-amount').value = '';
+            document.querySelector(`.error-message[data-field="customAmount"]`).style.display = 'none';
+            customDonationStatus.style.display = 'none';
+           
+            // Reset the donate-screen button state to initial
+            selectedDonationAmount = null;
+            document.querySelectorAll('.tier-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            donateActionBtn.disabled = true;
+            donateActionBtn.textContent = 'Select Amount Above to Donate';
+            impactDescription.innerHTML = '<p>Select a donation amount above to see what your contribution provides!</p>';
+           
+            // Reset the custom donation form button
+            document.querySelector('#custom-donation-form .btn-primary').disabled = false;
+            document.querySelector('#custom-donation-form .btn-primary').textContent = 'Process Custom Donation';
+        }
+
+        /**
+         * Handles the form submission for custom donation amount.
+         * @param {Event} e - The form submit event.
+         */
+        function handleCustomDonation(e) {
+            e.preventDefault();
+           
+            const amountInput = document.getElementById('custom-amount');
+            const amount = parseFloat(amountInput.value);
+            const errorEl = document.querySelector(`.error-message[data-field="customAmount"]`);
+            const submitBtn = document.querySelector('#custom-donation-form .btn-primary');
+
+            errorEl.style.display = 'none';
+            customDonationStatus.style.display = 'none';
+           
+            if (isNaN(amount) || amount <= 0) {
+                errorEl.textContent = 'Please enter an amount greater than $0.00.';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            // Simulate success
+            customDonationStatus.textContent = `🎉 Thank you! Your custom donation of $${amount.toFixed(2)} has been successfully processed (simulation). You are making a difference!`;
+            customDonationStatus.style.display = 'block';
+            amountInput.disabled = true;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Donation Complete!';
+
+            console.log(`Simulated custom donation of $${amount.toFixed(2)} successful.`);
+        }
+
+
+        /**
+         * Simulates the final donation action (for pre-set tiers).
+         */
+        function simulateDonation() {
+            if (selectedDonationAmount === null || selectedDonationAmount === 0) {
+                donationStatusMessage.textContent = 'Please select a donation amount first.';
+                donationStatusMessage.style.display = 'block';
+                return;
+            }
+           
+            // Simulate processing
+            const amountText = `$${selectedDonationAmount}.00`;
+            donationStatusMessage.textContent = `🎉 Thank you! Your donation of ${amountText} has been successfully processed (simulation). You are helping us save lives!`;
+            donationStatusMessage.style.display = 'block';
+           
+            // Disable the button to prevent double-clicking after success
+            donateActionBtn.disabled = true;
+            donateActionBtn.textContent = 'Donation Complete!';
+           
+            console.log(`Simulated donation of ${amountText} successful.`);
+        }
+       
+        /**
+         * Handles the submission of the Found Pet Report form.
+         * @param {Event} e - The form submit event.
+         */
+        function handleFoundPetSubmit(e) {
+            e.preventDefault();
+           
+            const form = e.target;
+            const formData = new FormData(form);
+            const reportName = formData.get('finderName');
+            const reportPet = formData.get('petTypeFound');
+           
+            // Simple validation check
+            if (!reportName || !reportPet) {
+                 reportStatus.textContent = '❌ Please fill in all required fields (Name, Phone, Pet Type, Location).';
+                 reportStatus.style.backgroundColor = '#fce4e4';
+                 reportStatus.style.color = '#c62828';
+                 reportStatus.style.display = 'block';
+                 return;
+            }
+
+            // Simulate submission success
+            reportStatus.textContent = `✅ Success! Thank you, ${reportName}. Your report for the ${reportPet} has been filed. We'll cross-reference our lost reports and contact you immediately.`;
+            reportStatus.style.display = 'block';
+            reportStatus.style.backgroundColor = '#e8f5e9';
+            reportStatus.style.color = '#2e7d32';
+
+            // Disable form after submission (simulation)
+            const submitBtn = form.querySelector('.btn-primary');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Report Submitted';
+           
+            console.log('Found Pet Report submitted successfully.');
+        }
+
+
+        // --- EVENT LISTENERS ---
+        // 1. Set up the adoption form submission listener
+        form.addEventListener('submit', handleSubmit);
+       
+        // 2. Set up the custom donation form submission listener
+        customDonationForm.addEventListener('submit', handleCustomDonation);
+       
+        // 3. Set up the found pet report submission listener
+        foundPetForm.addEventListener('submit', handleFoundPetSubmit);
+
+
+        // 4. Initial setup: Show the home screen when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('home-screen');
+            console.log('Application initialized successfully. Showing Home Screen.');
+        });
+       
+    </script>
+</body>
+</html>
